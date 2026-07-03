@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Riverbend Food Alliance — Volunteer Shifts</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    :root {
+      --green: #2d7a4a;
+      --green-light: #e8f8ee;
+      --green-mid: #4a9e6b;
+      --amber: #e07b20;
+      --amber-light: #fff4e6;
+      --red: #cc4444;
+      --red-light: #fdf0f0;
+      --gray: #f4f4f2;
+      --gray-mid: #e0e0dc;
+      --text: #1a1a1a;
+      --text-soft: #555;
+      --white: #ffffff;
+      --radius: 12px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--gray);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* HEADER */
+    .header {
+      background: var(--green);
+      color: white;
+      padding: 28px 24px 24px;
+      text-align: center;
+    }
+    .header-logo {
+      font-size: 28px;
+      margin-bottom: 6px;
+    }
+    .header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .header p {
+      font-size: 14px;
+      opacity: 0.85;
+    }
+    .lang-toggle {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+    .lang-btn {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: white;
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .lang-btn.active {
+      background: white;
+      color: var(--green);
+    }
+
+    /* BANNER */
+    .banner {
+      background: var(--amber-light);
+      border-bottom: 2px solid var(--amber);
+      padding: 12px 24px;
+      text-align: center;
+      font-size: 13px;
+      color: #7a4000;
+      display: none;
+    }
+    .banner.show { display: block; }
+
+    /* MAIN */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    /* SECTION LABEL */
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-soft);
+      margin-bottom: 12px;
+      margin-top: 28px;
+    }
+
+    /* SHIFT CARD */
+    .shift-card {
+      background: white;
+      border: 1.5px solid var(--gray-mid);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .shift-card:hover:not(.full) {
+      border-color: var(--green-mid);
+      box-shadow: 0 2px 12px rgba(45,122,74,0.1);
+    }
+    .shift-card.full {
+      opacity: 0.6;
+    }
+    .shift-icon {
+      font-size: 22px;
+      flex-shrink: 0;
+      width: 36px;
+      text-align: center;
+    }
+    .shift-info {
+      flex: 1;
+    }
+    .shift-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+    .shift-meta {
+      font-size: 13px;
+      color: var(--text-soft);
+      margin-bottom: 6px;
+    }
+    .shift-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 20px;
+      background: var(--green-light);
+      color: var(--green);
+    }
+    .tag.age {
+      background: #fff0e0;
+      color: #8a4a00;
+    }
+    .tag.full-tag {
+      background: var(--red-light);
+      color: var(--red);
+    }
+    .spots-bar-wrap {
+      margin-top: 8px;
+    }
+    .spots-text {
+      font-size: 11px;
+      color: var(--text-soft);
+      margin-bottom: 4px;
+    }
+    .spots-bar {
+      height: 4px;
+      background: var(--gray-mid);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .spots-fill {
+      height: 100%;
+      background: var(--green-mid);
+      border-radius: 4px;
+      transition: width 0.4s;
+    }
+    .spots-fill.warn { background: var(--amber); }
+    .spots-fill.full-fill { background: var(--red); }
+
+    /* SIGNUP BUTTON */
+    .signup-btn {
+      background: var(--green);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.2s;
+    }
+    .signup-btn:hover { background: #235f38; }
+    .signup-btn:disabled {
+      background: var(--gray-mid);
+      color: #999;
+      cursor: not-allowed;
+    }
+
+    /* INFO BOX */
+    .info-box {
+      background: white;
+      border: 1.5px solid var(--gray-mid);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: var(--text-soft);
+      line-height: 1.6;
+    }
+    .info-box strong { color: var(--text); }
+    .info-box a { color: var(--green); text-decoration: none; }
+    .info-box a:hover { text-decoration: underline; }
+    .info-icon { margin-right: 6px; }
+
+    /* MODAL */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: white;
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.2);
+    }
+    .modal-header {
+      margin-bottom: 20px;
+    }
+    .modal-header h2 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .modal-header p {
+      font-size: 13px;
+      color: var(--text-soft);
+    }
+    .age-warning {
+      background: var(--amber-light);
+      border: 1px solid var(--amber);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #7a4000;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .age-warning.show { display: block; }
+    .field {
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-soft);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .field input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--gray-mid);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+    .field input:focus {
+      border-color: var(--green-mid);
+    }
+    .field input.error {
+      border-color: var(--red);
+    }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .cancel-btn {
+      flex: 1;
+      background: var(--gray);
+      color: var(--text-soft);
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .confirm-btn {
+      flex: 2;
+      background: var(--green);
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s;
+    }
+    .confirm-btn:hover { background: #235f38; }
+
+    /* SUCCESS STATE */
+    .success-screen {
+      display: none;
+      text-align: center;
+      padding: 12px 0;
+    }
+    .success-screen.show { display: block; }
+    .success-icon { font-size: 48px; margin-bottom: 12px; }
+    .success-screen h2 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+    .success-screen p { font-size: 14px; color: var(--text-soft); line-height: 1.6; }
+    .success-screen .reminder-note {
+      margin-top: 14px;
+      background: var(--green-light);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--green);
+      font-weight: 500;
+    }
+    .close-success {
+      margin-top: 20px;
+      background: var(--green);
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .form-content {}
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">🥫</div>
+  <h1 class="t" data-en="Riverbend Food Alliance" data-es="Alianza Alimentaria Riverbend">Riverbend Food Alliance</h1>
+  <p class="t" data-en="Sign up for a volunteer shift below. Every shift makes a difference." data-es="Regístrate para un turno de voluntariado. Cada turno marca la diferencia.">Sign up for a volunteer shift below. Every shift makes a difference.</p>
+  <div class="lang-toggle">
+    <button class="lang-btn active" onclick="setLang('en')">English</button>
+    <button class="lang-btn" onclick="setLang('es')">Español</button>
+  </div>
+</div>
+
+<div class="banner" id="cancelBanner">
+  ⚠️ <span class="t" data-en="Weather cancellations are posted here by 6 AM day-of. Check back before heading out." data-es="Las cancelaciones por clima se publican aquí antes de las 6 AM. Revisa antes de salir.">Weather cancellations are posted here by 6 AM day-of. Check back before heading out.</span>
+</div>
+
+<div class="container">
+
+  <div class="section-label t" data-en="Available Shifts This Week" data-es="Turnos Disponibles Esta Semana">Available Shifts This Week</div>
+  <div id="shifts-list"></div>
+
+  <div class="section-label t" data-en="Good to Know" data-es="Información Importante">Good to Know</div>
+
+  <div class="info-box">
+    <span class="info-icon">📍</span>
+    <strong class="t" data-en="Location:" data-es="Ubicación:">Location:</strong>
+    <span class="t" data-en=" 2847 Industrial Pkwy, Mt Carmel. Loading dock around back." data-es=" 2847 Industrial Pkwy, Mt Carmel. Zona de descarga en la parte trasera."> 2847 Industrial Pkwy, Mt Carmel. Loading dock around back.</span>
+  </div>
+
+  <div class="info-box">
+    <span class="info-icon">📋</span>
+    <strong class="t" data-en="First time?" data-es="¿Primera vez?">First time?</strong>
+    <span class="t" data-en=" Bring a signed waiver on arrival. New volunteers sign in when they get here." data-es=" Trae una exención firmada al llegar. Los nuevos voluntarios se registran al llegar."> Bring a signed waiver on arrival. New volunteers sign in when they get here.</span>
+  </div>
+
+  <div class="info-box">
+    <span class="info-icon">📱</span>
+    <strong class="t" data-en="Reminders:" data-es="Recordatorios:">Reminders:</strong>
+    <span class="t" data-en=" You'll get a text the day before your shift. Reply to confirm." data-es=" Recibirás un mensaje de texto el día antes de tu turno. Responde para confirmar."> You'll get a text the day before your shift. Reply to confirm.</span>
+  </div>
+
+  <div class="info-box">
+    <span class="info-icon">❓</span>
+    <strong class="t" data-en="Questions?" data-es="¿Preguntas?">Questions?</strong>
+    <span class="t" data-en=" Email " data-es=" Escríbenos a "> Email </span>
+    <a href="mailto:volunteer@riverbendfood.org">volunteer@riverbendfood.org</a>
+    <span class="t" data-en=" or call 555-0100." data-es=" o llama al 555-0100."> or call 555-0100.</span>
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="form-content" id="formContent">
+      <div class="modal-header">
+        <h2 id="modalTitle">Sign up</h2>
+        <p id="modalSubtitle" class="t" data-en="We'll text you a reminder the day before." data-es="Te enviaremos un recordatorio por mensaje de texto el día anterior.">We'll text you a reminder the day before.</p>
+      </div>
+      <div class="age-warning" id="ageWarning"></div>
+      <!-- Returning volunteer toggle -->
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:18px; padding:12px 14px; background:var(--gray); border-radius:8px;">
+        <input type="checkbox" id="returningVolunteer" style="width:16px;height:16px;accent-color:var(--green);cursor:pointer;">
+        <label for="returningVolunteer" style="font-size:13px;color:var(--text-soft);cursor:pointer;" class="t" data-en="I have volunteered with Riverbend before." data-es="Ya he sido voluntario/a con Riverbend antes.">I have volunteered with Riverbend before.</label>
+      </div>
+
+      <div class="field">
+        <label class="t" data-en="Full Name" data-es="Nombre Completo">Full Name</label>
+        <input type="text" id="inputName" placeholder="Your name">
+      </div>
+      <div class="field">
+        <label class="t" data-en="Date of Birth" data-es="Fecha de Nacimiento">Date of Birth</label>
+        <input type="date" id="inputDob" onchange="checkAge()">
+      </div>
+
+      <!-- Age block message -->
+      <div id="ageBlock" style="display:none; background:#fdf0f0; border:1px solid #cc4444; border-radius:8px; padding:12px 14px; font-size:13px; color:#8a2020; margin-bottom:14px;"></div>
+
+      <!-- Fields shown after age check passes -->
+      <div id="agePassFields" style="display:none;">
+        <div class="field">
+          <label class="t" data-en="Phone Number" data-es="Número de Teléfono">Phone Number</label>
+          <input type="tel" id="inputPhone" placeholder="(555) 000-0000">
+        </div>
+        <div class="field">
+          <label class="t" data-en="Email (optional)" data-es="Correo Electrónico (opcional)">Email (optional)</label>
+          <input type="email" id="inputEmail" placeholder="you@email.com">
+        </div>
+
+        <!-- Parent info — shown conditionally -->
+        <div id="parentFields" style="display:none;">
+          <div style="background:#fff4e6; border:1px solid #e07b20; border-radius:8px; padding:10px 14px; font-size:12px; color:#7a4000; margin-bottom:14px;">
+            <span id="parentNote"></span>
+          </div>
+          <div class="field">
+            <label class="t" data-en="Parent/Guardian Name" data-es="Nombre del Padre/Tutor">Parent/Guardian Name</label>
+            <input type="text" id="inputParentName" placeholder="Parent or guardian name">
+          </div>
+          <div class="field">
+            <label class="t" data-en="Parent/Guardian Phone" data-es="Teléfono del Padre/Tutor">Parent/Guardian Phone</label>
+            <input type="tel" id="inputParentPhone" placeholder="(555) 000-0000">
+          </div>
+        </div>
+
+        <!-- Waiver acknowledgment -->
+        <div id="waiverBox" style="margin-bottom:14px; padding:12px 14px; background:var(--green-light); border:1px solid var(--green-mid); border-radius:8px; font-size:12px; color:var(--green); display:flex; gap:10px; align-items:flex-start;">
+          <input type="checkbox" id="waiverCheck" style="width:16px;height:16px;accent-color:var(--green);cursor:pointer;flex-shrink:0;margin-top:1px;">
+          <label for="waiverCheck" style="cursor:pointer;" class="t" data-en="I have read and agree to the Riverbend volunteer waiver. I understand I will sign a physical copy on arrival." data-es="He leido y acepto la exencion de responsabilidad de Riverbend. Entiendo que firmare una copia fisica al llegar.">I have read and agree to the Riverbend volunteer waiver. I understand I will sign a physical copy on arrival.</label>
+        </div>
+
+        <div class="modal-actions">
+          <button class="cancel-btn t" data-en="Cancel" data-es="Cancelar" onclick="closeModal()">Cancel</button>
+          <button class="confirm-btn t" data-en="Confirm Signup" data-es="Confirmar Registro" onclick="submitSignup()">Confirm Signup</button>
+        </div>
+      </div>
+
+      <!-- Cancel always visible -->
+      <div id="cancelOnly" style="margin-top:16px;">
+        <button class="cancel-btn t" style="width:100%" data-en="Cancel" data-es="Cancelar" onclick="closeModal()">Cancel</button>
+      </div>
+    </div>
+    <div class="success-screen" id="successScreen">
+      <div class="success-icon">✅</div>
+      <h2 id="successTitle"></h2>
+      <p id="successBody"></p>
+      <div class="reminder-note t" data-en="You'll receive a text reminder the day before your shift. Reply to confirm you're coming." data-es="Recibirás un recordatorio por texto el día anterior a tu turno. Responde para confirmar que vas.">
+        You'll receive a text reminder the day before your shift. Reply to confirm you're coming.
+      </div>
+      <button class="close-success t" data-en="Done" data-es="Listo" onclick="closeModal()">Done</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const lang = { current: 'en' };
+
+  const shifts = [
+    { id: 1, day: "Tuesday", dayEs: "Martes", time: "9am - 12pm", location: "Warehouse Sort", locationEs: "Clasificacion en Almacen", icon: "📦", need: 8, taken: 3, minAge: 14, ageNote: "Ages 14+ with parental consent, 16+ unaccompanied.", ageNoteEs: "14+ con consentimiento de los padres, 16+ sin acompanante." },
+    { id: 2, day: "Tuesday", dayEs: "Martes", time: "1pm - 4pm", location: "Warehouse Sort", locationEs: "Clasificacion en Almacen", icon: "📦", need: 6, taken: 6, minAge: 14, ageNote: "Ages 14+ with parental consent, 16+ unaccompanied.", ageNoteEs: "14+ con consentimiento de los padres, 16+ sin acompanante.", waitlist: true },
+    { id: 3, day: "Thursday", dayEs: "Jueves", time: "9am - 12pm", location: "Warehouse Sort", locationEs: "Clasificacion en Almacen", icon: "📦", need: 8, taken: 1, minAge: 14, ageNote: "Ages 14+ with parental consent, 16+ unaccompanied.", ageNoteEs: "14+ con consentimiento de los padres, 16+ sin acompanante." },
+    { id: 4, day: "Saturday", dayEs: "Sabado", time: "8am - 11am", location: "Mobile Pantry - Ellis", locationEs: "Despensa Movil - Ellis", icon: "🚚", need: 12, taken: 5, minAge: 18, ageNote: "Ages 18+ only. No minors on mobile routes (insurance requirement).", ageNoteEs: "Solo mayores de 18 anos. No se permiten menores en rutas moviles.", ellisNote: true },
+    { id: 5, day: "Saturday", dayEs: "Sabado", time: "9am - 1pm", location: "Warehouse Drop-off", locationEs: "Recepcion de Donaciones", icon: "🥫", need: 4, taken: 2, minAge: 16, ageNote: "Ages 16+ unaccompanied.", ageNoteEs: "16+ sin acompanante." },
+  ];
+
+  let selectedShift = null;
+
+  function setLang(l) {
+    lang.current = l;
+    document.querySelectorAll('.lang-btn').forEach((b, i) => {
+      b.classList.toggle('active', (i === 0 && l === 'en') || (i === 1 && l === 'es'));
+    });
+    document.querySelectorAll('.t').forEach(el => {
+      const val = el.dataset[l];
+      if (val) el.textContent = val;
+    });
+    render();
+  }
+
+  function render() {
+    const l = lang.current;
+    document.getElementById('shifts-list').innerHTML = shifts.map(s => {
+      const full = s.taken >= s.need;
+      const pct = Math.round((s.taken / s.need) * 100);
+      const fillClass = full ? 'full-fill' : pct >= 75 ? 'warn' : '';
+      const spotsLeft = s.need - s.taken;
+      const dayLabel = l === 'es' ? s.dayEs : s.day;
+      const locLabel = l === 'es' ? s.locationEs : s.location;
+      const spotsText = full
+        ? (l === 'es' ? 'Turno lleno' : 'Shift full')
+        : `${spotsLeft} ${l === 'es' ? 'de' : 'of'} ${s.need} ${l === 'es' ? 'lugares disponibles' : 'spots open'}`;
+
+      const ellisTag = s.ellisNote
+        ? `<span class="tag" style="background:#e8f4fd;color:#1a4a6e;">${l === 'es' ? 'Se habla espanol' : 'Spanish speakers welcome'}</span>`
+        : '';
+
+      let actionBtn = '';
+      if (full && s.waitlist) {
+        actionBtn = `<button class="signup-btn" style="background:var(--amber);" onclick="openModal(${s.id}, true)">${l === 'es' ? 'Lista de espera' : 'Join Waitlist'}</button>`;
+      } else if (full) {
+        actionBtn = `<button class="signup-btn" disabled>${l === 'es' ? 'Lleno' : 'Full'}</button>`;
+      } else {
+        actionBtn = `<button class="signup-btn" onclick="openModal(${s.id}, false)">${l === 'es' ? 'Registrarse' : 'Sign up'}</button>`;
+      }
+
+      return `
+        <div class="shift-card${full && !s.waitlist ? ' full' : ''}">
+          <div class="shift-icon">${s.icon}</div>
+          <div class="shift-info">
+            <div class="shift-title">${dayLabel} · ${s.time}</div>
+            <div class="shift-meta">${locLabel}</div>
+            <div class="shift-tags">
+              ${full && !s.waitlist ? `<span class="tag full-tag">${l === 'es' ? 'Lleno' : 'Full'}</span>` : ''}
+              ${full && s.waitlist ? `<span class="tag full-tag">${l === 'es' ? 'Lista de espera' : 'Waitlist only'}</span>` : ''}
+              <span class="tag age">${l === 'es' ? (s.minAge === 18 ? '18+ requerido' : s.minAge + '+') : (s.minAge === 18 ? '18+ only' : s.minAge + '+')}</span>
+              ${ellisTag}
+            </div>
+            <div class="spots-bar-wrap">
+              <div class="spots-text">${spotsText}</div>
+              <div class="spots-bar"><div class="spots-fill ${fillClass}" style="width:${pct}%"></div></div>
+            </div>
+          </div>
+          ${actionBtn}
+        </div>`;
+    }).join('');
+  }
+
+  function getAge(dob) {
+    const today = new Date();
+    const birth = new Date(dob);
+    let age = today.getFullYear() - birth.getFullYear();
+    const m = today.getMonth() - birth.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+    return age;
+  }
+
+  function checkAge() {
+    if (!selectedShift) return;
+    const l = lang.current;
+    const dob = document.getElementById('inputDob').value;
+    if (!dob) return;
+    const age = getAge(dob);
+    const min = selectedShift.minAge;
+    const blockEl = document.getElementById('ageBlock');
+    const passEl = document.getElementById('agePassFields');
+    const parentEl = document.getElementById('parentFields');
+    const cancelOnly = document.getElementById('cancelOnly');
+    const parentNote = document.getElementById('parentNote');
+
+    // Hard block
+    if (age < 14 || (min === 18 && age < 18) || (min === 16 && age < 16)) {
+      blockEl.style.display = 'block';
+      blockEl.textContent = l === 'es'
+        ? `Lo sentimos, este turno requiere ${min}+ anos. Por favor elige otro turno.`
+        : `Sorry, this shift requires volunteers ${min}+. Please choose a different shift.`;
+      passEl.style.display = 'none';
+      cancelOnly.style.display = 'block';
+      return;
+    }
+
+    // Passes age check
+    blockEl.style.display = 'none';
+    passEl.style.display = 'block';
+    cancelOnly.style.display = 'none';
+
+    // Parent fields for 14-15 on warehouse
+    if (age >= 14 && age < 16 && min === 14) {
+      parentEl.style.display = 'block';
+      parentNote.textContent = l === 'es'
+        ? 'Voluntarios menores de 16 anos requieren consentimiento de un padre o tutor. Por favor proporciona su informacion.'
+        : 'Volunteers under 16 require a parent or guardian to consent. Please provide their contact info below.';
+    } else {
+      parentEl.style.display = 'none';
+    }
+  }
+
+  let isWaitlist = false;
+
+  function openModal(id, waitlist) {
+    selectedShift = shifts.find(s => s.id === id);
+    isWaitlist = waitlist || false;
+    const l = lang.current;
+    const dayLabel = l === 'es' ? selectedShift.dayEs : selectedShift.day;
+    document.getElementById('modalTitle').textContent = isWaitlist
+      ? (l === 'es' ? `Lista de espera: ${dayLabel} ${selectedShift.time}` : `Waitlist: ${dayLabel} ${selectedShift.time}`)
+      : `${dayLabel} ${selectedShift.time}`;
+
+    const warn = document.getElementById('ageWarning');
+    const note = l === 'es' ? selectedShift.ageNoteEs : selectedShift.ageNote;
+    warn.textContent = '⚠️ ' + note;
+    warn.classList.add('show');
+
+    // Reset form
+    document.getElementById('returningVolunteer').checked = false;
+    document.getElementById('formContent').style.display = 'block';
+    document.getElementById('successScreen').classList.remove('show');
+    document.getElementById('inputName').value = '';
+    document.getElementById('inputDob').value = '';
+    document.getElementById('inputPhone').value = '';
+    document.getElementById('inputEmail').value = '';
+    document.getElementById('inputParentName').value = '';
+    document.getElementById('inputParentPhone').value = '';
+    document.getElementById('waiverCheck').checked = false;
+    document.getElementById('ageBlock').style.display = 'none';
+    document.getElementById('agePassFields').style.display = 'none';
+    document.getElementById('parentFields').style.display = 'none';
+    document.getElementById('cancelOnly').style.display = 'block';
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+    selectedShift = null;
+  }
+
+  function submitSignup() {
+    const l = lang.current;
+    const name = document.getElementById('inputName').value.trim();
+    const phone = document.getElementById('inputPhone').value.trim();
+    const nameInput = document.getElementById('inputName');
+    const phoneInput = document.getElementById('inputPhone');
+    const parentNameInput = document.getElementById('inputParentName');
+    const parentPhoneInput = document.getElementById('inputParentPhone');
+
+    nameInput.classList.remove('error');
+    phoneInput.classList.remove('error');
+    parentNameInput.classList.remove('error');
+    parentPhoneInput.classList.remove('error');
+
+    if (!name) { nameInput.classList.add('error'); nameInput.focus(); return; }
+    if (!phone) { phoneInput.classList.add('error'); phoneInput.focus(); return; }
+
+    // Validate parent fields if shown
+    const parentVisible = document.getElementById('parentFields').style.display !== 'none';
+    if (parentVisible) {
+      const pName = parentNameInput.value.trim();
+      const pPhone = parentPhoneInput.value.trim();
+      if (!pName) { parentNameInput.classList.add('error'); parentNameInput.focus(); return; }
+      if (!pPhone) { parentPhoneInput.classList.add('error'); parentPhoneInput.focus(); return; }
+    }
+
+    // Validate waiver
+    const waiverChecked = document.getElementById('waiverCheck').checked;
+    const returning = document.getElementById('returningVolunteer').checked;
+    if (!waiverChecked) {
+      document.getElementById('waiverBox').style.border = '1.5px solid var(--red)';
+      document.getElementById('waiverBox').style.background = 'var(--red-light)';
+      document.getElementById('waiverBox').style.color = 'var(--red)';
+      return;
+    }
+
+    // Simulate signup
+    if (!isWaitlist) {
+      selectedShift.taken = Math.min(selectedShift.taken + 1, selectedShift.need);
+    }
+
+    document.getElementById('formContent').style.display = 'none';
+    const ss = document.getElementById('successScreen');
+    ss.classList.add('show');
+
+    const dayLabel = l === 'es' ? selectedShift.dayEs : selectedShift.day;
+    document.getElementById('successTitle').textContent = isWaitlist
+      ? (l === 'es' ? `En lista de espera, ${name.split(' ')[0]}!` : `On the waitlist, ${name.split(' ')[0]}!`)
+      : (l === 'es' ? `Registrado, ${name.split(' ')[0]}!` : `You're in, ${name.split(' ')[0]}!`);
+    document.getElementById('successBody').textContent = isWaitlist
+      ? (l === 'es' ? `Te avisaremos si se abre un lugar para el ${dayLabel} a las ${selectedShift.time}.` : `We'll text you if a spot opens up for ${dayLabel} at ${selectedShift.time}.`)
+      : (l === 'es' ? `Te vemos el ${dayLabel} a las ${selectedShift.time} en ${selectedShift.locationEs}.` : `See you ${dayLabel} at ${selectedShift.time} for ${selectedShift.location}.`);
+
+    if (!returning) {
+      document.querySelector('.reminder-note').textContent = l === 'es'
+        ? 'Recuerda traer tu exencion firmada al llegar. Recibirás un recordatorio por texto el dia anterior.'
+        : 'Remember to bring your signed waiver on arrival. You will receive a text reminder the day before your shift.';
+    }
+
+    render();
+  }
+
+  render();
+</script>
+</body>
+</html>

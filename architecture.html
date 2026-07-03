@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Volunteer Confirmation Flow : Architecture</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f8f7f4;
+      color: #1a1a1a;
+      padding: 32px;
+      min-height: 100vh;
+    }
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 12px;
+      padding: 40px;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+    }
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1a1a1a;
+      margin-bottom: 4px;
+    }
+    .subtitle {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 32px;
+    }
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .legend {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid #eee;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #444;
+    }
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .cost-note {
+      margin-top: 20px;
+      background: #f0f7f0;
+      border-left: 3px solid #4a9e6b;
+      padding: 12px 16px;
+      border-radius: 0 6px 6px 0;
+      font-size: 13px;
+      color: #2d6b45;
+      line-height: 1.6;
+    }
+    .mcp-note {
+      margin-top: 12px;
+      background: #f0f4ff;
+      border-left: 3px solid #5b6fd4;
+      padding: 12px 16px;
+      border-radius: 0 6px 6px 0;
+      font-size: 13px;
+      color: #2d3a8c;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+  <h1>Riverbend Volunteer Confirmation Flow - Proposed Architecture</h1>
+  <p class="subtitle">For Priya Raman · Uses tools Riverbend already pays for · No new SaaS required</p>
+
+  <svg viewBox="0 0 1020 540" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+
+    <!-- COLUMN LABELS -->
+    <text x="90" y="22" font-size="11" fill="#999" text-anchor="middle" font-weight="600">VOLUNTEER</text>
+    <text x="270" y="22" font-size="11" fill="#999" text-anchor="middle" font-weight="600">SIGNUP</text>
+    <text x="450" y="22" font-size="11" fill="#999" text-anchor="middle" font-weight="600">ROSTER</text>
+    <text x="630" y="22" font-size="11" fill="#999" text-anchor="middle" font-weight="600">AUTOMATION</text>
+    <text x="810" y="22" font-size="11" fill="#999" text-anchor="middle" font-weight="600">REPORTING</text>
+    <text x="960" y="22" font-size="11" fill="#999" text-anchor="middle" font-weight="600">PRIYA</text>
+
+    <!-- DIVIDER LINE -->
+    <line x1="0" y1="30" x2="1020" y2="30" stroke="#eee" stroke-width="1"/>
+
+    <!-- ── BOX 1: Volunteer ── -->
+    <rect x="20" y="50" width="140" height="60" rx="8" fill="#e8f4fd" stroke="#90c4e8" stroke-width="1.5"/>
+    <text x="90" y="76" font-size="12" font-weight="600" fill="#1a4a6e" text-anchor="middle">Volunteer</text>
+    <text x="90" y="93" font-size="11" fill="#2d6a9f" text-anchor="middle">Opens signup page</text>
+
+    <!-- Arrow 1→2 -->
+    <line x1="160" y1="80" x2="195" y2="80" stroke="#bbb" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- ── BOX 2: Signup Page (Priya's HTML) ── -->
+    <rect x="195" y="50" width="150" height="60" rx="8" fill="#e8f4fd" stroke="#90c4e8" stroke-width="1.5"/>
+    <text x="270" y="71" font-size="12" font-weight="600" fill="#1a4a6e" text-anchor="middle">Signup Page</text>
+    <text x="270" y="88" font-size="11" fill="#2d6a9f" text-anchor="middle">Name / phone / shift</text>
+    <text x="270" y="103" font-size="10" fill="#5a8fbf" text-anchor="middle">(Priya's index.html, wired up)</text>
+
+    <!-- Arrow 2→3 -->
+    <line x1="345" y1="80" x2="380" y2="80" stroke="#bbb" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- ── BOX 3: Airtable ── -->
+    <rect x="380" y="50" width="140" height="60" rx="8" fill="#fff3e0" stroke="#f0a830" stroke-width="1.5"/>
+    <text x="450" y="71" font-size="12" font-weight="600" fill="#7a4800" text-anchor="middle">Airtable</text>
+    <text x="450" y="88" font-size="11" fill="#a06010" text-anchor="middle">Volunteer Roster</text>
+    <text x="450" y="103" font-size="10" fill="#b07820" text-anchor="middle">Name · Phone · Shift · Status</text>
+
+    <!-- Arrow 3→4 (Automation) -->
+    <line x1="520" y1="80" x2="555" y2="80" stroke="#bbb" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- ── BOX 4: Google Apps Script (Automation Hub) ── -->
+    <rect x="555" y="40" width="150" height="80" rx="8" fill="#e8f8ee" stroke="#4a9e6b" stroke-width="1.5"/>
+    <text x="630" y="64" font-size="12" font-weight="600" fill="#1a5c35" text-anchor="middle">Google Apps Script</text>
+    <text x="630" y="81" font-size="11" fill="#2d7a4a" text-anchor="middle">Automation Hub</text>
+    <text x="630" y="96" font-size="10" fill="#3a8a55" text-anchor="middle">Runs nightly + day-before</text>
+    <text x="630" y="110" font-size="10" fill="#3a8a55" text-anchor="middle">Free · Already in Workspace</text>
+
+    <!-- Arrow 4→Twilio (texts) -->
+    <line x1="705" y1="65" x2="740" y2="65" stroke="#bbb" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- ── BOX 5a: Twilio (SMS) ── -->
+    <rect x="740" y="44" width="130" height="42" rx="8" fill="#fce8f3" stroke="#c0558a" stroke-width="1.5"/>
+    <text x="805" y="62" font-size="12" font-weight="600" fill="#6b1a3a" text-anchor="middle">Twilio SMS</text>
+    <text x="805" y="77" font-size="10" fill="#8a2050" text-anchor="middle">Day-before reminder texts</text>
+
+    <!-- Arrow Twilio → Volunteer (loop back) -->
+    <path d="M 805 44 Q 805 20 90 20 Q 20 20 20 50" stroke="#c0558a" stroke-width="1.2" fill="none" stroke-dasharray="4,3" marker-end="url(#arrowPink)"/>
+    <text x="420" y="17" font-size="10" fill="#c0558a" text-anchor="middle">reminder text sent to volunteer</text>
+
+    <!-- Arrow 4→Slack -->
+    <line x1="705" y1="95" x2="740" y2="105" stroke="#bbb" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- ── BOX 5b: Slack ── -->
+    <rect x="740" y="90" width="130" height="42" rx="8" fill="#f0f0ff" stroke="#6b70cc" stroke-width="1.5"/>
+    <text x="805" y="108" font-size="12" font-weight="600" fill="#2d3070" text-anchor="middle">Slack #ops</text>
+    <text x="805" y="123" font-size="10" fill="#3d40a0" text-anchor="middle">Monday summary to Priya</text>
+
+    <!-- Arrow Slack → Priya -->
+    <line x1="870" y1="111" x2="910" y2="111" stroke="#bbb" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <!-- ── BOX 6: Priya Monday Summary ── -->
+    <rect x="910" y="90" width="100" height="42" rx="8" fill="#f8f7f4" stroke="#aaa" stroke-width="1.5"/>
+    <text x="960" y="108" font-size="11" font-weight="600" fill="#333" text-anchor="middle">Priya sees</text>
+    <text x="960" y="123" font-size="10" fill="#555" text-anchor="middle">who confirmed</text>
+
+    <!-- ── DASHBOARD ROW ── -->
+    <!-- Arrow Airtable → Dashboard -->
+    <line x1="450" y1="110" x2="450" y2="200" stroke="#bbb" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+
+    <!-- ── BOX 7: Google Sheets Dashboard ── -->
+    <rect x="340" y="200" width="220" height="60" rx="8" fill="#fff8e1" stroke="#e0b030" stroke-width="1.5"/>
+    <text x="450" y="224" font-size="12" font-weight="600" fill="#6b4a00" text-anchor="middle">Google Sheets Dashboard</text>
+    <text x="450" y="241" font-size="11" fill="#8a6010" text-anchor="middle">Weekly signups by shift</text>
+    <text x="450" y="256" font-size="10" fill="#9a7020" text-anchor="middle">Diane + board can view anytime</text>
+
+    <!-- Arrow Dashboard → Board -->
+    <line x1="560" y1="230" x2="740" y2="230" stroke="#bbb" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+    <rect x="740" y="208" width="130" height="42" rx="8" fill="#f0f7f0" stroke="#4a9e6b" stroke-width="1.5"/>
+    <text x="805" y="226" font-size="12" font-weight="600" fill="#1a5c35" text-anchor="middle">Diane + Board</text>
+    <text x="805" y="241" font-size="10" fill="#2d7a4a" text-anchor="middle">Read-only view · no setup</text>
+
+    <!-- ── MCP CALLOUT ── -->
+    <rect x="20" y="300" width="680" height="90" rx="8" fill="#eef1ff" stroke="#5b6fd4" stroke-width="1.5" stroke-dasharray="6,3"/>
+    <text x="40" y="322" font-size="12" font-weight="700" fill="#2d3a8c">MCP (Model Context Protocol) where it fits</text>
+    <text x="40" y="342" font-size="11" fill="#3d50b0">MCP is how Claude connects to external tools and data sources without manual copy-paste. In this architecture, MCP would let</text>
+    <text x="40" y="358" font-size="11" fill="#3d50b0">Claude read live Airtable roster data and write Slack messages directly - instead of a human pasting data in. It sits between</text>
+    <text x="40" y="374" font-size="11" fill="#3d50b0">Claude and your tools (Airtable, Slack) and handles the connection. Not required to launch - but unlocks smarter automation later.</text>
+
+    <!-- MCP arrow pointing to Apps Script box -->
+    <path d="M 630 300 L 630 121" stroke="#5b6fd4" stroke-width="1.5" stroke-dasharray="4,3" fill="none" marker-end="url(#arrowBlue)"/>
+    <text x="638" y="210" font-size="10" fill="#5b6fd4">MCP connects here</text>
+
+    <!-- ── CLAUDE CALLOUT ── -->
+    <rect x="20" y="400" width="400" height="60" rx="8" fill="#fdf4e8" stroke="#d4882a" stroke-width="1.5"/>
+    <text x="40" y="422" font-size="12" font-weight="700" fill="#7a4800">Where Claude fits</text>
+    <text x="40" y="440" font-size="11" fill="#8a5010">Claude drafts the reminder message text, handles edge cases</text>
+    <text x="40" y="456" font-size="11" fill="#8a5010">(age rules, waitlists), and writes the Monday Slack summary.</text>
+
+    <!-- ── NO-SHOW TRACKING ── -->
+    <rect x="440" y="400" width="260" height="70" rx="8" fill="#fdf0f0" stroke="#cc5555" stroke-width="1.5"/>
+    <text x="570" y="420" font-size="11" font-weight="700" fill="#6b1a1a" text-anchor="middle">No-show Tracking (bonus)</text>
+    <text x="570" y="437" font-size="10" fill="#8a2020" text-anchor="middle">Log confirmed vs. showed in Airtable.</text>
+    <text x="570" y="452" font-size="10" fill="#8a2020" text-anchor="middle">30-40% no-show rate becomes measurable.</text>
+    <text x="570" y="465" font-size="10" fill="#8a2020" text-anchor="middle">Helps Priya plan real capacity.</text>
+
+    <!-- ARROW DEFS -->
+    <defs>
+      <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L0,6 L8,3 z" fill="#bbb"/>
+      </marker>
+      <marker id="arrowPink" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L0,6 L8,3 z" fill="#c0558a"/>
+      </marker>
+      <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L0,6 L8,3 z" fill="#5b6fd4"/>
+      </marker>
+    </defs>
+  </svg>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#e8f4fd;border:1.5px solid #90c4e8"></div>Volunteer-facing</div>
+    <div class="legend-dot" style="background:#fff3e0;border:1.5px solid #f0a830"></div><span style="font-size:12px;color:#444">Airtable (source of truth)</span>
+    <div class="legend-item"><div class="legend-dot" style="background:#e8f8ee;border:1.5px solid #4a9e6b"></div>Automation (free, Google)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#fce8f3;border:1.5px solid #c0558a"></div>SMS reminders (Twilio)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#eef1ff;border:1.5px dashed #5b6fd4"></div>MCP layer (future / optional)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#fdf4e8;border:1.5px solid #d4882a"></div>Claude</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#f8f7f4;border:1.5px solid #aaa"></div>Priya (Monday summary)</div>
+  </div>
+
+  <div class="cost-note">
+    <strong>Cost estimate for Diane:</strong> Google Apps Script and Google Sheets are already included in your Workspace plan - $0 additional. Twilio SMS costs roughly $0.0079/text; at 50 volunteers/week that's ~$1.60/week or about <strong>$85/year</strong>. Airtable free tier supports this use case. Total new spend: under $100/year, and only Twilio requires Diane's sign-off as new SaaS. Compare to ~6 hours/week of Priya's time at the Independent Sector volunteer rate ($33/hr) = <strong>$10,296/year in staff time saved.</strong>
+  </div>
+
+  <div class="mcp-note">
+    <strong>What is MCP?</strong> MCP (Model Context Protocol) is an Anthropic standard that lets Claude connect directly to your tools - Airtable, Slack, Google Sheets - without a human pasting data back and forth. Think of it as giving Claude a live read/write connection to your systems instead of a snapshot. It's marked on the diagram above. Not required for v1, but worth knowing about for when this system grows.
+  </div>
+</div>
+</body>
+</html>
